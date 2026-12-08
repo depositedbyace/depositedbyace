@@ -592,6 +592,156 @@
     padding:24px 0;
   }
 
+  /* ---------- SELL BUTTON / MODAL ---------- */
+  .sell-btn{
+    background:var(--gold);
+    color:var(--ink);
+    border:none;
+    font-family:'Work Sans', sans-serif;
+    font-weight:700;
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    padding:10px 16px;
+    border-radius:20px;
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+  .sell-btn:hover{background:var(--gold-bright); color:#fff;}
+
+  .modal-overlay{
+    position:fixed; inset:0;
+    background:rgba(23,31,27,0.55);
+    opacity:0; pointer-events:none;
+    transition:opacity .2s ease;
+    z-index:95;
+  }
+  .modal-overlay.open{opacity:1; pointer-events:auto;}
+  .sell-modal{
+    position:fixed;
+    top:50%; left:50%;
+    transform:translate(-50%,-48%);
+    width:480px; max-width:90vw;
+    max-height:86vh;
+    overflow-y:auto;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:8px;
+    box-shadow:0 30px 60px rgba(0,0,0,0.35);
+    z-index:96;
+    opacity:0; pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;
+  }
+  .sell-modal.open{
+    opacity:1; pointer-events:auto;
+    transform:translate(-50%,-50%);
+  }
+  .sell-modal-head{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:22px 26px;
+    border-bottom:1px solid var(--line);
+    position:sticky; top:0;
+    background:var(--paper);
+  }
+  .sell-modal-head h3{
+    font-family:'Anton', sans-serif; text-transform:uppercase; font-size:20px; color:var(--ink);
+  }
+  .modal-close{
+    background:none; border:none; color:var(--steel);
+    font-size:26px; line-height:1; cursor:pointer;
+  }
+  .modal-close:hover{color:var(--ink);}
+
+  .sell-form{
+    display:flex; flex-direction:column; gap:16px;
+    padding:22px 26px 28px;
+  }
+  .sell-form label{
+    display:flex; flex-direction:column; gap:6px;
+    font-size:13px; font-weight:600; color:var(--ink);
+  }
+  .sell-form .optional{
+    font-weight:400; color:var(--steel); text-transform:none; letter-spacing:0;
+  }
+  .sell-form input,
+  .sell-form select,
+  .sell-form textarea{
+    font-family:'Work Sans', sans-serif;
+    font-size:14px;
+    font-weight:400;
+    padding:11px 12px;
+    border:1.5px solid var(--line);
+    border-radius:4px;
+    background:#fff;
+    color:var(--ink);
+  }
+  .sell-form input:focus,
+  .sell-form select:focus,
+  .sell-form textarea:focus{
+    outline:2px solid var(--green);
+    outline-offset:1px;
+  }
+  .sell-form textarea{resize:vertical;}
+  .sell-form-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+  #sell-submit{
+    margin-top:6px;
+    background:var(--green);
+    color:#fff;
+    border:none;
+    padding:14px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    font-size:14px;
+    border-radius:2px;
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+  #sell-submit:hover{background:var(--green-dark);}
+  #sell-submit:disabled{opacity:0.6; cursor:default;}
+
+  .listing-guidelines{
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:16px 18px;
+  }
+  .listing-guidelines h4{
+    font-family:'Anton', sans-serif;
+    text-transform:uppercase;
+    font-size:13px;
+    letter-spacing:0.05em;
+    color:var(--green-dark);
+    margin:0 0 10px;
+  }
+  .listing-guidelines ul{
+    margin:0; padding-left:18px;
+    display:flex; flex-direction:column; gap:6px;
+  }
+  .listing-guidelines li{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    line-height:1.5;
+  }
+  .sell-checkbox-row{
+    flex-direction:row !important;
+    align-items:flex-start;
+    gap:10px !important;
+    font-weight:400 !important;
+    font-size:13px !important;
+    color:var(--ink-soft) !important;
+  }
+  .sell-checkbox-row input[type=checkbox]{
+    width:16px; height:16px;
+    margin-top:2px;
+    flex-shrink:0;
+    accent-color:var(--green);
+  }
+
   /* ---------- CART BUTTON / NAV ---------- */
   .cart-btn{
     background:transparent;
@@ -814,6 +964,7 @@
       <a href="#how">How it works</a>
       <a href="#roster">The roster</a>
       <a href="#mission">Mission</a>
+      <button class="sell-btn" id="sell-open">List gear</button>
       <button class="cart-btn" id="cart-open" aria-label="Open cart">
         Cart <span class="cart-count" id="cart-count">0</span>
       </button>
@@ -886,6 +1037,88 @@
     <p class="cart-note">Secure checkout powered by Stripe.</p>
   </div>
 </aside>
+
+<div class="modal-overlay" id="sell-overlay"></div>
+<div class="sell-modal" id="sell-modal" role="dialog" aria-label="List your gear">
+  <div class="sell-modal-head">
+    <h3>List your gear</h3>
+    <button class="modal-close" id="sell-close" aria-label="Close">&times;</button>
+  </div>
+  <form id="sell-form" class="sell-form">
+    <div class="listing-guidelines">
+      <h4>Before you list</h4>
+      <ul>
+        <li>Use a real photo of the actual item — no stock photos</li>
+        <li>Describe wear and damage honestly, including any cracks</li>
+        <li>For helmets: only list it if it has no visible cracks or missing hardware, and note the certification/recondition date if you know it</li>
+        <li>No counterfeit, knockoff, or recalled equipment</li>
+        <li>Keep your price and sizing accurate</li>
+        <li>No personal contact info in the description — buyers reach you through the site</li>
+      </ul>
+    </div>
+
+    <label>Item name
+      <input type="text" id="sell-name" required maxlength="80" placeholder="e.g. Riddell Speed Flex Helmet">
+    </label>
+
+    <div class="sell-form-row">
+      <label>Sport
+        <select id="sell-sport" required>
+          <option value="" disabled selected>Choose one</option>
+          <option value="football">Football</option>
+          <option value="soccer">Soccer</option>
+          <option value="basketball">Basketball</option>
+          <option value="track-field">Track &amp; Field</option>
+        </select>
+      </label>
+      <label>Listing type
+        <select id="sell-category" required>
+          <option value="" disabled selected>Choose one</option>
+          <option value="new">Buy/Sell New</option>
+          <option value="old">Buy/Sell Old</option>
+          <option value="trade">Trade</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="sell-form-row">
+      <label>Condition
+        <select id="sell-condition" required>
+          <option value="" disabled selected>Choose one</option>
+          <option value="New">New</option>
+          <option value="Used">Used</option>
+        </select>
+      </label>
+      <label>Price (USD)
+        <input type="number" id="sell-price" required min="1" max="100000" step="1" placeholder="150">
+      </label>
+    </div>
+
+    <label>Size <span class="optional">(optional)</span>
+      <input type="text" id="sell-size" maxlength="40" placeholder="e.g. Large, Youth M, 10.5">
+    </label>
+
+    <label>Description <span class="optional">(optional)</span>
+      <textarea id="sell-description" maxlength="300" rows="3" placeholder="Condition details, standout features, anything a buyer should know."></textarea>
+    </label>
+
+    <label>Your email
+      <input type="email" id="sell-email" required placeholder="you@email.com">
+    </label>
+
+    <label>Photo
+      <input type="file" id="sell-photo" accept="image/*" required>
+    </label>
+
+    <label class="sell-checkbox-row">
+      <input type="checkbox" id="sell-confirm" required>
+      <span>I confirm this listing is accurate, the item is free of cracks or structural damage, and it follows the guidelines above.</span>
+    </label>
+
+    <button type="submit" id="sell-submit">List this item</button>
+    <p class="form-note" id="sell-note"></p>
+  </form>
+</div>
 
 <section class="hero">
   <div class="wrap hero-grid">
@@ -1134,17 +1367,17 @@
     });
   }
 
-  document.querySelectorAll('.add-to-cart[data-id]').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      cart.push({
-        id: btn.dataset.id,
-        name: btn.dataset.name,
-        price: parseFloat(btn.dataset.price),
-        img: btn.dataset.img
-      });
-      saveCart();
-      openCart();
+  document.getElementById('shop-grid').addEventListener('click', function(e){
+    const btn = e.target.closest('.add-to-cart[data-id]');
+    if(!btn) return;
+    cart.push({
+      id: btn.dataset.id,
+      name: btn.dataset.name,
+      price: parseFloat(btn.dataset.price),
+      img: btn.dataset.img
     });
+    saveCart();
+    openCart();
   });
 
   function openCart(){
@@ -1276,6 +1509,153 @@
   });
 
   document.getElementById('filter-clear').addEventListener('click', clearFilter);
+
+  // ---------- SELL MODAL ----------
+  const sellOverlay = document.getElementById('sell-overlay');
+  const sellModal = document.getElementById('sell-modal');
+  const sellForm = document.getElementById('sell-form');
+  const sellNote = document.getElementById('sell-note');
+  const sellSubmitBtn = document.getElementById('sell-submit');
+
+  function openSell(){
+    sellOverlay.classList.add('open');
+    sellModal.classList.add('open');
+  }
+  function closeSell(){
+    sellOverlay.classList.remove('open');
+    sellModal.classList.remove('open');
+  }
+  document.getElementById('sell-open').addEventListener('click', openSell);
+  document.getElementById('sell-close').addEventListener('click', closeSell);
+  sellOverlay.addEventListener('click', closeSell);
+
+  function fileToBase64(file){
+    return new Promise(function(resolve, reject){
+      const reader = new FileReader();
+      reader.onload = function(){ resolve(reader.result); };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  sellForm.addEventListener('submit', async function(e){
+    e.preventDefault();
+    sellNote.textContent = '';
+    sellNote.classList.remove('success');
+
+    const photoFile = document.getElementById('sell-photo').files[0];
+    if(!photoFile){
+      sellNote.textContent = 'Please choose a photo.';
+      return;
+    }
+    if(photoFile.size > 6 * 1024 * 1024){
+      sellNote.textContent = 'Photo is too large — please use one under 6MB.';
+      return;
+    }
+
+    sellSubmitBtn.disabled = true;
+    sellSubmitBtn.textContent = 'Listing your gear…';
+
+    try {
+      const imageBase64 = await fileToBase64(photoFile);
+
+      const payload = {
+        name: document.getElementById('sell-name').value.trim(),
+        sport: document.getElementById('sell-sport').value,
+        category: document.getElementById('sell-category').value,
+        condition: document.getElementById('sell-condition').value,
+        price: document.getElementById('sell-price').value,
+        size: document.getElementById('sell-size').value.trim(),
+        description: document.getElementById('sell-description').value.trim(),
+        sellerEmail: document.getElementById('sell-email').value.trim(),
+        imageBase64: imageBase64,
+        imageType: photoFile.type
+      };
+
+      const response = await fetch('/api/submit-listing', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json();
+
+      if(!response.ok){
+        throw new Error(data.error || 'Something went wrong. Please try again.');
+      }
+
+      sellNote.textContent = "Your gear is live on the shop!";
+      sellNote.classList.add('success');
+      sellForm.reset();
+      addListingCard(data.listing);
+
+      setTimeout(function(){
+        closeSell();
+        sellNote.textContent = '';
+        sellNote.classList.remove('success');
+      }, 1400);
+
+    } catch (err) {
+      sellNote.textContent = err.message || 'Something went wrong. Please try again.';
+    } finally {
+      sellSubmitBtn.disabled = false;
+      sellSubmitBtn.textContent = 'List this item';
+    }
+  });
+
+  // ---------- LOAD & RENDER LISTINGS ----------
+  const sportNameMap = {
+    football: 'Football',
+    soccer: 'Soccer',
+    basketball: 'Basketball',
+    'track-field': 'Track & Field'
+  };
+  const categoryNameMap = {
+    new: 'Buy/Sell New',
+    old: 'Buy/Sell Old',
+    trade: 'Trade'
+  };
+
+  function addListingCard(listing){
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.dataset.sport = listing.sport;
+    card.dataset.category = listing.category;
+
+    const metaBits = [];
+    if(listing.size) metaBits.push(listing.size);
+    metaBits.push(listing.condition + ', ' + (sportNameMap[listing.sport] || listing.sport));
+    metaBits.push(categoryNameMap[listing.category] || listing.category);
+
+    card.innerHTML =
+      '<div class="product-photo">' +
+        '<img src="' + listing.image + '" alt="' + listing.name.replace(/"/g,'&quot;') + '">' +
+        '<span class="product-condition">' + listing.condition + '</span>' +
+      '</div>' +
+      '<div class="product-info">' +
+        '<div class="product-top">' +
+          '<h3>' + listing.name + '</h3>' +
+          '<span class="product-price">$' + listing.price + '</span>' +
+        '</div>' +
+        '<p class="product-meta">' + metaBits.join(' &middot; ') + '</p>' +
+        '<button class="add-to-cart" data-id="' + listing.id + '" data-name="' + listing.name.replace(/"/g,'&quot;') + '" data-price="' + listing.price + '" data-img="' + listing.image + '">Add to cart</button>' +
+      '</div>';
+
+    // Insert new listings right before the "your gear here" ghost card
+    const ghostCard = shopGrid.querySelector('.product-card--soon');
+    shopGrid.insertBefore(card, ghostCard);
+  }
+
+  async function loadListings(){
+    try {
+      const response = await fetch('/api/listings');
+      const data = await response.json();
+      (data.listings || []).forEach(addListingCard);
+    } catch (err) {
+      console.error('Could not load listings:', err);
+    }
+  }
+
+  loadListings();
 </script>
 
 </body>
